@@ -2,7 +2,7 @@ import MCPClient from './mcp-client';
 
 async function main() {
   // Create a new MCP client instance
-  const client = new MCPClient('ws://localhost:3000');
+  const client = new MCPClient('ws://localhost:3001');
 
   // Set up event listeners
   client.on('connected', () => {
@@ -44,16 +44,35 @@ async function main() {
     const prompts = await client.listPrompts();
     console.log('Available prompts:', prompts);
 
-    // Example: Call a tool (if available)
+    // Example: Call tools (if available)
     if (tools.tools && tools.tools.length > 0) {
-      const firstTool = tools.tools[0];
-      console.log(`Calling tool: ${firstTool.name}`);
+      // Call the time tool
+      const timeTool = tools.tools.find((tool: any) => tool.name === 'get_current_time');
+      if (timeTool) {
+        console.log(`Calling tool: ${timeTool.name}`);
+        try {
+          const result = await client.callTool(timeTool.name, {
+            location: 'New York'
+          });
+          console.log('Time tool result:', result);
+        } catch (error) {
+          console.error('Error calling time tool:', error);
+        }
+      }
       
-      try {
-        const result = await client.callTool(firstTool.name, {});
-        console.log('Tool result:', result);
-      } catch (error) {
-        console.error('Error calling tool:', error);
+      // Call the weather tool
+      const weatherTool = tools.tools.find((tool: any) => tool.name === 'get_current_weather');
+      if (weatherTool) {
+        console.log(`Calling tool: ${weatherTool.name}`);
+        try {
+          const result = await client.callTool(weatherTool.name, {
+            location: 'Tokyo',
+            units: 'fahrenheit'
+          });
+          console.log('Weather tool result:', result);
+        } catch (error) {
+          console.error('Error calling weather tool:', error);
+        }
       }
     }
 
